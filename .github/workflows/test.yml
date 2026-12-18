@@ -1,0 +1,15 @@
+name: test
+on: [push, workflow_dispatch]
+jobs:
+  brew:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew tap-new --no-git local/test || true
+      - run: |
+          mkdir -p "$(brew --repository)/Library/Taps/alariclin/homebrew-tap/Formula"
+          cp Formula/a-check.rb "$(brew --repository)/Library/Taps/alariclin/homebrew-tap/Formula/"
+          brew install --build-from-source alariclin/tap/a-check
+          brew test alariclin/tap/a-check
+          a-check --en --help | head -3
